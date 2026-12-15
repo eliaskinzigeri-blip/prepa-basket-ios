@@ -1,8 +1,8 @@
 # Prépa Basket pour iPhone
 
 Coquille iPhone (Capacitor) de [Prépa Basket](https://prepa-basket.vercel.app) : l'appli charge le site en ligne,
-toujours à jour, avec les modules natifs (Bluetooth pour la ceinture cardio, le rameur et la balance, Face ID,
-rappels de séance). Sans connexion, une page propose de réessayer.
+toujours à jour, avec les modules natifs : Bluetooth (ceinture cardio, rameur, balance), Face ID, rappels de séance,
+PrepaVision (sauts mesurés en 3D, suivi du ballon au dribble) et liens `prepabasket://<page>`. Sans connexion, une page propose de réessayer.
 
 Le code de l'appli est dans le dépôt (privé) `prepa-basket` ; celui-ci ne contient que la coquille, compilée
 gratuitement par GitHub Actions à chaque push sur `main`.

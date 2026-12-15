@@ -3,3 +3,4 @@ ios/
 build/
 Payload/
 *.ipa
+native-ios/*.mlmodel

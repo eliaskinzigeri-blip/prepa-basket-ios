@@ -37,13 +37,21 @@ jobs:
           npx cap add ios
           npx cap sync ios
 
+      - name: Module natif PrepaVision (sauts en 3D, trajectoires du ballon) et icône
+        run: |
+          gem list -i xcodeproj > /dev/null || sudo gem install xcodeproj --no-document
+          # Détection du ballon (jeux de dribble) : modèle YOLOv3 publié par Apple
+          curl -fsSL -o native-ios/YOLOv3Int8LUT.mlmodel https://ml-assets.apple.com/coreml/models/Image/ObjectDetection/YOLOv3/YOLOv3Int8LUT.mlmodel
+          ruby native-ios/add-native.rb
+
       - name: Autorisations iOS et domaine de l'appli
         run: |
           PLIST=ios/App/App/Info.plist
-          set_key() { /usr/libexec/PlistBuddy -c "Delete :$1" "$PLIST" 2>/dev/null || true; /usr/libexec/PlistBuddy -c "Add :$1 string $2" "$PLIST"; }
+          # plutil accepte tous les caractères (PlistBuddy coupe les textes à l'apostrophe)
+          set_key() { plutil -replace "$1" -string "$2" "$PLIST"; }
           set_key NSBluetoothAlwaysUsageDescription "Prépa Basket se connecte à ta ceinture cardio, à ton rameur et à ta balance."
           set_key NSBluetoothPeripheralUsageDescription "Prépa Basket se connecte à ta ceinture cardio, à ton rameur et à ta balance."
-          set_key NSCameraUsageDescription "La caméra analyse tes tirs, ton dribble et tes sauts. Aucune vidéo n'est envoyée sur un serveur."
+          set_key NSCameraUsageDescription "La caméra analyse tes tirs, ton dribble et tes sauts (suivi du corps en 3D). Aucune vidéo n'est envoyée sur un serveur."
           set_key NSMicrophoneUsageDescription "Le micro n'est pas utilisé ; iOS le demande avec la caméra pour certaines vidéos."
           set_key NSFaceIDUsageDescription "Face ID verrouille Prépa Basket pour que toi seul y accèdes."
           set_key NSPhotoLibraryUsageDescription "Pour importer la photo d'un repas depuis ta galerie."
@@ -52,6 +60,9 @@ jobs:
           /usr/libexec/PlistBuddy -c "Delete :WKAppBoundDomains" "$PLIST" 2>/dev/null || true
           /usr/libexec/PlistBuddy -c "Add :WKAppBoundDomains array" "$PLIST"
           /usr/libexec/PlistBuddy -c "Add :WKAppBoundDomains:0 string prepa-basket.vercel.app" "$PLIST"
+          # Lien prepabasket://<page> : le raccourci Jarvis (et les autres apps) ouvre directement une page
+          plutil -remove CFBundleURLTypes "$PLIST" 2>/dev/null || true
+          plutil -insert CFBundleURLTypes -json '[{"CFBundleURLName":"fr.prepabasket.app","CFBundleURLSchemes":["prepabasket"]}]' "$PLIST"
           /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.1.${{ github.run_number }}" "$PLIST"
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ github.run_number }}" "$PLIST"
 
