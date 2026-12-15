@@ -1,0 +1,41 @@
+{
+  "name": "Prépa Basket",
+  "identifier": "fr.prepabasket.source",
+  "subtitle": "L’app iPhone de Prépa Basket",
+  "sourceURL": "https://raw.githubusercontent.com/eliaskinzigeri-blip/prepa-basket-ios/ios-build/source.json",
+  "iconURL": "https://raw.githubusercontent.com/eliaskinzigeri-blip/prepa-basket-ios/main/icon.png",
+  "tintColor": "#5B3CFF",
+  "apps": [
+    {
+      "name": "Prépa Basket",
+      "bundleIdentifier": "fr.prepabasket.app",
+      "developerName": "Prépa Basket",
+      "subtitle": "Programme physique et basket",
+      "localizedDescription": "Prépa Basket sur iPhone : le site toujours à jour, avec la ceinture cardio, le rameur et la balance en Bluetooth, Face ID et les rappels de séance.",
+      "iconURL": "https://raw.githubusercontent.com/eliaskinzigeri-blip/prepa-basket-ios/main/icon.png",
+      "tintColor": "#5B3CFF",
+      "category": "health",
+      "versions": [
+        {
+          "version": "1.1.4",
+          "buildVersion": "4",
+          "date": "2026-12-15T16:05:17Z",
+          "localizedDescription": "Diagnostic temporaire : machine Linux de GitHub",
+          "downloadURL": "https://github.com/eliaskinzigeri-blip/prepa-basket-ios/releases/download/v1.1.4/PrepaBasket.ipa",
+          "size": 953738,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSBluetoothAlwaysUsageDescription": "Ceinture cardio, rameur et balance.",
+          "NSCameraUsageDescription": "Analyse des tirs, du dribble et des sauts.",
+          "NSFaceIDUsageDescription": "Verrouiller Prépa Basket.",
+          "NSPhotoLibraryUsageDescription": "Photo d’un repas."
+        }
+      }
+    }
+  ],
+  "news": []
+}
