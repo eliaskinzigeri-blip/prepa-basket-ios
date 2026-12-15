@@ -1,8 +1,0 @@
-# Vérifie qu'une machine Linux de GitHub accepte les tâches de ce compte (diagnostic, à retirer ensuite).
-name: Diagnostic
-on: workflow_dispatch
-jobs:
-  ok:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo ok
