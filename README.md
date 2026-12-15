@@ -14,3 +14,6 @@ gratuitement par GitHub Actions à chaque push sur `main`.
 - Ou télécharger l'IPA depuis la version « latest » et l'ajouter dans SideStore (My Apps, +).
 
 Les nouvelles versions de l'IPA ne sont nécessaires que si un module natif change : tout le reste arrive par le site.
+
+La source historique (`prepa-basket-app`, branche `sidestore`) suit aussi ces IPA : une appli installée avec
+elle se met à jour sans rien changer dans SideStore.

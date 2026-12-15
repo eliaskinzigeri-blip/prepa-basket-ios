@@ -7,7 +7,7 @@ import os
 run = os.environ["RUN"]
 repo = os.environ["GITHUB_REPOSITORY"]
 raw = f"https://raw.githubusercontent.com/{repo}"
-icon = f"{raw}/main/icon.png"
+icon = f"{raw}/main/native-ios/AppIcon-1024.png"
 note = (os.environ.get("MSG") or "Nouvelle version").splitlines()[0][:200]
 
 source = {
@@ -21,7 +21,7 @@ source = {
         "name": "Prépa Basket",
         "bundleIdentifier": "fr.prepabasket.app",
         "developerName": "Prépa Basket",
-        "subtitle": "Programme physique et basket",
+        "subtitle": "Programme, shoot, détente, sommeil et nutrition",
         "localizedDescription": "Prépa Basket sur iPhone : le site toujours à jour, avec la ceinture cardio, le rameur "
                                 "et la balance en Bluetooth, Face ID et les rappels de séance.",
         "iconURL": icon,
@@ -34,15 +34,18 @@ source = {
             "localizedDescription": note,
             "downloadURL": f"https://github.com/{repo}/releases/download/v1.1.{run}/PrepaBasket.ipa",
             "size": os.path.getsize("PrepaBasket.ipa"),
-            "minOSVersion": "15.0",
+            "minOSVersion": "14.0",
         }],
         "appPermissions": {
             "entitlements": [],
             "privacy": {
-                "NSBluetoothAlwaysUsageDescription": "Ceinture cardio, rameur et balance.",
-                "NSCameraUsageDescription": "Analyse des tirs, du dribble et des sauts.",
-                "NSFaceIDUsageDescription": "Verrouiller Prépa Basket.",
-                "NSPhotoLibraryUsageDescription": "Photo d’un repas.",
+                "NSBluetoothAlwaysUsageDescription": "Prépa Basket se connecte à ta ceinture cardio, à ton rameur et à ta balance.",
+                "NSBluetoothPeripheralUsageDescription": "Prépa Basket se connecte à ta ceinture cardio, à ton rameur et à ta balance.",
+                "NSCameraUsageDescription": "La caméra analyse tes tirs, ton dribble et tes sauts (suivi du corps en 3D). Aucune vidéo n'est envoyée sur un serveur.",
+                "NSFaceIDUsageDescription": "Face ID verrouille Prépa Basket pour que toi seul y accèdes.",
+                "NSMicrophoneUsageDescription": "Le micro n'est pas utilisé ; iOS le demande avec la caméra pour certaines vidéos.",
+                "NSPhotoLibraryAddUsageDescription": "Pour enregistrer les replays de tes tirs.",
+                "NSPhotoLibraryUsageDescription": "Pour importer la photo d'un repas depuis ta galerie.",
             },
         },
     }],
