@@ -1,0 +1,17 @@
+{
+  "name": "prepa-basket-ios",
+  "private": true,
+  "version": "1.1.0",
+  "description": "Coquille iPhone de Prépa Basket : charge https://prepa-basket.vercel.app avec les modules natifs (Bluetooth, Face ID, rappels).",
+  "dependencies": {
+    "@aparajita/capacitor-biometric-auth": "^9.1.2",
+    "@capacitor-community/bluetooth-le": "^7.3.2",
+    "@capacitor/app": "^7.1.2",
+    "@capacitor/core": "^7.6.10",
+    "@capacitor/ios": "^7.6.10",
+    "@capacitor/local-notifications": "^7.0.7"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.10"
+  }
+}

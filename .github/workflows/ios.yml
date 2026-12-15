@@ -1,0 +1,120 @@
+# IPA de Prépa Basket : une coquille Capacitor qui charge https://prepa-basket.vercel.app (le site est la vraie appli,
+# il se met à jour tout seul) avec les modules natifs : Bluetooth (ceinture cardio, rameur, balance), Face ID, rappels.
+# Compilée sans signature sur un Mac de GitHub (gratuit : dépôt public) ; SideStore la signe à l'installation.
+# Publiée dans la version « latest » et dans une version numérotée 1.1.N ; la source SideStore (source.json sur la
+# branche « ios-build ») affiche chaque nouvelle version à mettre à jour.
+name: IPA iPhone
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-build
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Dépendances
+        run: npm ci
+
+      - name: Projet iOS (Capacitor)
+        run: |
+          npx cap add ios
+          npx cap sync ios
+
+      - name: Autorisations iOS et domaine de l'appli
+        run: |
+          PLIST=ios/App/App/Info.plist
+          set_key() { /usr/libexec/PlistBuddy -c "Delete :$1" "$PLIST" 2>/dev/null || true; /usr/libexec/PlistBuddy -c "Add :$1 string $2" "$PLIST"; }
+          set_key NSBluetoothAlwaysUsageDescription "Prépa Basket se connecte à ta ceinture cardio, à ton rameur et à ta balance."
+          set_key NSBluetoothPeripheralUsageDescription "Prépa Basket se connecte à ta ceinture cardio, à ton rameur et à ta balance."
+          set_key NSCameraUsageDescription "La caméra analyse tes tirs, ton dribble et tes sauts. Aucune vidéo n'est envoyée sur un serveur."
+          set_key NSMicrophoneUsageDescription "Le micro n'est pas utilisé ; iOS le demande avec la caméra pour certaines vidéos."
+          set_key NSFaceIDUsageDescription "Face ID verrouille Prépa Basket pour que toi seul y accèdes."
+          set_key NSPhotoLibraryUsageDescription "Pour importer la photo d'un repas depuis ta galerie."
+          set_key NSPhotoLibraryAddUsageDescription "Pour enregistrer les replays de tes tirs."
+          # Domaine de l'appli : le site y garde son service worker (hors ligne) et le pont natif de Capacitor
+          /usr/libexec/PlistBuddy -c "Delete :WKAppBoundDomains" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :WKAppBoundDomains array" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :WKAppBoundDomains:0 string prepa-basket.vercel.app" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString 1.1.${{ github.run_number }}" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${{ github.run_number }}" "$PLIST"
+
+      - name: Compilation Xcode (sans signature)
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" 2>&1 | tee build.log | tail -40
+
+      - name: Paquet IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry PrepaBasket.ipa Payload
+          ls -lh PrepaBasket.ipa
+
+      - name: Publication (version « latest » et version numérotée)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_number }}
+        run: |
+          NOTES="Ouvre ce lien sur ton iPhone, puis ajoute le fichier dans SideStore (My Apps, +). Version 1.1.$RUN (${GITHUB_SHA::7})."
+          gh release delete latest --yes --cleanup-tag || true
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest PrepaBasket.ipa --clobber
+            gh release edit latest --target "$GITHUB_SHA" --notes "$NOTES"
+          else
+            gh release create latest PrepaBasket.ipa --target "$GITHUB_SHA" --title "Prépa Basket pour iPhone" --notes "$NOTES"
+          fi
+          gh release create "v1.1.$RUN" PrepaBasket.ipa --target "$GITHUB_SHA" \
+            --title "Prépa Basket 1.1.$RUN" --notes "Version ${GITHUB_SHA::7}." --latest=false
+
+      - name: Source SideStore
+        env:
+          RUN: ${{ github.run_number }}
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          mkdir -p /tmp/res
+          python3 .github/sidestore_source.py > /tmp/res/source.json
+          cat /tmp/res/source.json
+
+      - name: Journal sur la branche ios-build
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+          STATUS: ${{ job.status }}
+        run: |
+          mkdir -p /tmp/res
+          echo "$STATUS ${GITHUB_SHA}" > /tmp/res/status.txt
+          if [ -f build.log ]; then
+            grep -E "(error|fatal error):" build.log | sort -u > /tmp/res/errors.txt || true
+            tail -n 300 build.log > /tmp/res/build-tail.log
+          fi
+          REMOTE="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git clone -q --depth 1 --branch ios-build "$REMOTE" /tmp/br 2>/dev/null; then :; else
+            mkdir /tmp/br && cd /tmp/br && git init -q && git checkout -q -b ios-build && git remote add origin "$REMOTE" && cd -
+          fi
+          cd /tmp/br
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name source.json -exec rm -rf {} +
+          cp /tmp/res/* .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "IPA ${GITHUB_SHA::7} : ${STATUS}"
+          git push -q origin ios-build

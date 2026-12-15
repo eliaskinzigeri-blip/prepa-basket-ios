@@ -1,0 +1,17 @@
+{
+  "appId": "fr.prepabasket.app",
+  "appName": "Prépa Basket",
+  "webDir": "www",
+  "server": {
+    "url": "https://prepa-basket.vercel.app",
+    "errorPath": "index.html"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#050a1f",
+    "limitsNavigationsToAppBoundDomains": true
+  },
+  "plugins": {
+    "LocalNotifications": { "iconColor": "#5b3cff" }
+  }
+}
